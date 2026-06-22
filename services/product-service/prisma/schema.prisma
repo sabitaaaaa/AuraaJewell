@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  image       String?
+  parentId    String?   @db.ObjectId
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("categories")
+}
+
+model Product {
+  id            String      @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  slug          String      @unique
+  description   String
+  price         Float
+  comparePrice  Float?
+  sku           String      @unique
+  categoryId    String      @db.ObjectId
+  category      Category    @relation(fields: [categoryId], references: [id])
+  images        String[]
+  metalType     String?
+  gemstone      String?
+  weight        Float?
+  purity        String?
+  tags          String[]
+  isFeatured    Boolean     @default(false)
+  isActive      Boolean     @default(true)
+  averageRating Float       @default(0)
+  reviewCount   Int         @default(0)
+  metadata      Json?
+  inventory     Inventory?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([categoryId])
+  @@index([price])
+  @@index([isActive, isFeatured])
+  @@index([metalType])
+  @@index([tags])
+  @@map("products")
+}
+
+model Inventory {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  productId       String   @unique @db.ObjectId
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity        Int      @default(0)
+  reserved        Int      @default(0)
+  lowStockThreshold Int    @default(5)
+  lastRestocked   DateTime?
+  updatedAt       DateTime @updatedAt
+
+  @@map("inventory")
+}
+
+model GoldPrice {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  pricePerGram Float
+  currency  String   @default("USD")
+  source    String?
+  fetchedAt DateTime @default(now())
+
+  @@index([fetchedAt])
+  @@map("gold_prices")
+}
+
+model Coupon {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  code          String    @unique
+  discountType  String
+  discountValue Float
+  minOrderValue Float?
+  maxUses       Int?
+  usedCount     Int       @default(0)
+  validFrom     DateTime
+  validUntil    DateTime
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+
+  @@map("coupons")
+}

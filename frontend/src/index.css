@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply font-sans antialiased bg-luxury-cream text-luxury-black dark:bg-luxury-black dark:text-luxury-cream transition-colors duration-300;
+    background-image:
+      radial-gradient(circle at top left, rgba(201, 162, 39, 0.12), transparent 28%),
+      radial-gradient(circle at top right, rgba(184, 134, 11, 0.08), transparent 24%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.65), rgba(245, 240, 232, 0.95));
+    background-attachment: fixed;
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(circle at top left, rgba(201, 162, 39, 0.14), transparent 28%),
+      radial-gradient(circle at top right, rgba(184, 134, 11, 0.1), transparent 24%),
+      linear-gradient(180deg, rgba(10, 10, 10, 0.95), rgba(26, 26, 26, 0.99));
+  }
+
+  ::selection {
+    @apply bg-gold-400 text-luxury-black;
+  }
+}
+
+@layer components {
+  .btn-gold {
+    @apply px-6 py-3 bg-gradient-to-r from-gold-400 to-gold-600 text-luxury-black font-medium tracking-wider uppercase text-sm hover:from-gold-300 hover:to-gold-500 transition-all duration-300 shadow-lg hover:shadow-gold-400/30;
+  }
+  .btn-outline {
+    @apply px-6 py-3 border border-gold-400 text-gold-500 dark:text-gold-300 font-medium tracking-wider uppercase text-sm hover:bg-gold-400/10 transition-all duration-300;
+  }
+  .card-luxury {
+    @apply bg-white/80 dark:bg-luxury-charcoal/80 backdrop-blur-sm border border-gold-200/30 dark:border-gold-800/30 shadow-xl rounded-3xl;
+  }
+  .input-luxury {
+    @apply w-full px-4 py-3 bg-white/50 dark:bg-luxury-charcoal border border-gold-200/50 dark:border-gold-800/50 focus:border-gold-400 focus:ring-1 focus:ring-gold-400 outline-none transition-all;
+  }
+
+  .section-shell {
+    @apply max-w-7xl mx-auto px-6;
+  }
+}

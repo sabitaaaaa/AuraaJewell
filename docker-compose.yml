@@ -1,0 +1,289 @@
+# Aura Gems / JewelSync ONLY - single-app backend stack (NOT any other project)
+# Always run from this folder:  cd JewelSync
+# Start:  docker compose up -d --build
+# Stop:   docker compose down
+# Logs:   docker compose logs -f auth-service
+
+name: aura-gems
+
+x-mongo-url: &mongo-base mongodb://mongodb:27017
+
+x-service-defaults: &service-defaults
+  restart: unless-stopped
+  networks:
+    - aura-network
+  depends_on:
+    mongodb:
+      condition: service_healthy
+    redis:
+      condition: service_started
+    rabbitmq:
+      condition: service_started
+
+services:
+  # ─── Single MongoDB (all domain databases) ───────────
+  mongodb:
+    image: mongo:7
+    ports:
+      # 27018 on host avoids clash with other projects (e.g. shadowtwin on 27017)
+      - '27018:27017'
+    volumes:
+      - mongodb-data:/data/db
+      - ./docker/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+    healthcheck:
+      test: ['CMD', 'mongosh', '--eval', "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - aura-network
+    restart: unless-stopped
+
+  # ─── API Gateway ───────────────────────────────────────────
+  api-gateway:
+    image: nginx:alpine
+    ports:
+      - '80:80'
+    volumes:
+      - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./infrastructure/nginx/conf.d:/etc/nginx/conf.d:ro
+    depends_on:
+      - auth-service
+      - product-service
+      - order-service
+      - payment-service
+      - review-service
+    networks:
+      - aura-network
+    restart: unless-stopped
+
+  # ─── Backend domains ──────────────────────────────────────
+  auth-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_DIR: services/auth-service
+        SERVICE_PORT: 3001
+    ports:
+      - '3001:3001'
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      SERVICE_PORT: 3001
+      SERVICE_NAME: auth-service
+      DATABASE_URL: mongodb://mongodb:27017/aura_auth?directConnection=true
+      REDIS_URL: redis://redis:6379
+      RABBITMQ_URL: amqp://aura:aura_secret@rabbitmq:5672
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-me}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-refresh-secret}
+    <<: *service-defaults
+
+  product-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_DIR: services/product-service
+        SERVICE_PORT: 3002
+    ports:
+      - '3002:3002'
+    environment:
+      NODE_ENV: production
+      PORT: 3002
+      SERVICE_PORT: 3002
+      SERVICE_NAME: product-service
+      DATABASE_URL: mongodb://mongodb:27017/aura_products?directConnection=true
+      REDIS_URL: redis://redis:6379
+      RABBITMQ_URL: amqp://aura:aura_secret@rabbitmq:5672
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-me}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+    <<: *service-defaults
+
+  order-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_DIR: services/order-service
+        SERVICE_PORT: 3003
+    ports:
+      - '3003:3003'
+    environment:
+      NODE_ENV: production
+      PORT: 3003
+      SERVICE_PORT: 3003
+      SERVICE_NAME: order-service
+      DATABASE_URL: mongodb://mongodb:27017/aura_orders?directConnection=true
+      REDIS_URL: redis://redis:6379
+      RABBITMQ_URL: amqp://aura:aura_secret@rabbitmq:5672
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-me}
+      PRODUCT_SERVICE_URL: http://product-service:3002
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+      auth-service:
+        condition: service_started
+      product-service:
+        condition: service_started
+    networks:
+      - aura-network
+    restart: unless-stopped
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_DIR: services/payment-service
+        SERVICE_PORT: 3004
+    ports:
+      - '3004:3004'
+    environment:
+      NODE_ENV: production
+      PORT: 3004
+      SERVICE_PORT: 3004
+      SERVICE_NAME: payment-service
+      DATABASE_URL: mongodb://mongodb:27017/aura_payments?directConnection=true
+      RABBITMQ_URL: amqp://aura:aura_secret@rabbitmq:5672
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_placeholder}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+    <<: *service-defaults
+
+  review-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_DIR: services/review-service
+        SERVICE_PORT: 3005
+    ports:
+      - '3005:3005'
+    environment:
+      NODE_ENV: production
+      PORT: 3005
+      SERVICE_PORT: 3005
+      SERVICE_NAME: review-service
+      DATABASE_URL: mongodb://mongodb:27017/aura_reviews?directConnection=true
+      RABBITMQ_URL: amqp://aura:aura_secret@rabbitmq:5672
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-me}
+    <<: *service-defaults
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_DIR: services/notification-service
+        SERVICE_PORT: 3006
+    ports:
+      - '3006:3006'
+    environment:
+      NODE_ENV: production
+      PORT: 3006
+      SERVICE_PORT: 3006
+      SERVICE_NAME: notification-service
+      DATABASE_URL: mongodb://mongodb:27017/aura_notifications?directConnection=true
+      RABBITMQ_URL: amqp://aura:aura_secret@rabbitmq:5672
+      EMAIL_FROM: ${EMAIL_FROM:-noreply@auragems.com}
+    <<: *service-defaults
+
+  analytics-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SERVICE_DIR: services/analytics-service
+        SERVICE_PORT: 3007
+    ports:
+      - '3007:3007'
+    environment:
+      NODE_ENV: production
+      PORT: 3007
+      SERVICE_PORT: 3007
+      SERVICE_NAME: analytics-service
+      DATABASE_URL: mongodb://mongodb:27017/aura_analytics?directConnection=true
+      REDIS_URL: redis://redis:6379
+      RABBITMQ_URL: amqp://aura:aura_secret@rabbitmq:5672
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-me}
+    <<: *service-defaults
+
+  # ─── Frontend ──────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost/api
+    ports:
+      - '5173:80'
+    depends_on:
+      - api-gateway
+    networks:
+      - aura-network
+    restart: unless-stopped
+
+  # ─── Infrastructure ──────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    ports:
+      # 6380 on host avoids clash with other projects using 6379
+      - '6380:6379'
+    volumes:
+      - redis-data:/data
+    networks:
+      - aura-network
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports:
+      - '5672:5672'
+      - '15672:15672'
+    environment:
+      RABBITMQ_DEFAULT_USER: aura
+      RABBITMQ_DEFAULT_PASS: aura_secret
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - aura-network
+    restart: unless-stopped
+
+  # Optional monitoring (start with: docker compose --profile monitoring up -d)
+  prometheus:
+    profiles: [monitoring]
+    image: prom/prometheus:latest
+    ports:
+      - '9090:9090'
+    volumes:
+      - ./infrastructure/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - aura-network
+
+  grafana:
+    profiles: [monitoring]
+    image: grafana/grafana:latest
+    ports:
+      - '3000:3000'
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    depends_on:
+      - prometheus
+    networks:
+      - aura-network
+
+networks:
+  aura-network:
+    driver: bridge
+
+volumes:
+  mongodb-data:
+  redis-data:
+  rabbitmq-data:

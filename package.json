@@ -1,0 +1,26 @@
+{
+  "name": "aura-gems",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aura Gems - Luxury Jewelry E-Commerce Platform",
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "powershell ./scripts/run-local.ps1",
+    "dev:auth": "npm run dev -w @aura-gems/auth-service",
+    "dev:product": "npm run dev -w @aura-gems/product-service",
+    "dev:order": "npm run dev -w @aura-gems/order-service",
+    "dev:frontend": "npm run dev -w @aura-gems/frontend",
+    "build": "npm run build --workspaces --if-present",
+    "docker:build": "docker compose build",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:start": "powershell -ExecutionPolicy Bypass -File ./scripts/start.ps1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

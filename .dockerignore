@@ -1,0 +1,14 @@
+node_modules
+**/node_modules
+**/dist
+.git
+.env
+.env.local
+*.md
+frontend/node_modules
+frontend/dist
+.vscode
+.idea
+**/*.log
+coverage
+agent-transcripts

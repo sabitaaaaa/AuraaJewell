@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+model Order {
+  id              String      @id @default(auto()) @map("_id") @db.ObjectId
+  orderNumber     String      @unique
+  userId          String      @db.ObjectId
+  email           String
+  status          OrderStatus @default(PENDING)
+  items           OrderItem[]
+  subtotal        Float
+  discount        Float       @default(0)
+  tax             Float       @default(0)
+  shipping        Float       @default(0)
+  total           Float
+  couponCode      String?
+  shippingAddress Address
+  billingAddress  Address?
+  paymentId       String?
+  trackingNumber  String?
+  notes           String?
+  statusHistory   StatusEntry[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+type OrderItem {
+  productId   String @db.ObjectId
+  name        String
+  sku         String
+  price       Float
+  quantity    Int
+  image       String?
+}
+
+type Address {
+  street  String
+  city    String
+  state   String
+  zipCode String
+  country String
+}
+
+type StatusEntry {
+  status    OrderStatus
+  note      String?
+  timestamp DateTime
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "sample-1",
+    "name": "Celestial Diamond Ring",
+    "slug": "celestial-diamond-ring",
+    "price": 4999,
+    "comparePrice": 5499,
+    "images": ["/images/products/ring.svg"],
+    "metalType": "White Gold",
+    "averageRating": 4.8,
+    "isFeatured": true
+  },
+  {
+    "id": "sample-2",
+    "name": "Empress Sapphire Necklace",
+    "slug": "empress-sapphire-necklace",
+    "price": 8750,
+    "images": ["/images/products/necklace.svg"],
+    "metalType": "Platinum",
+    "averageRating": 4.7,
+    "isFeatured": true
+  },
+  {
+    "id": "sample-3",
+    "name": "Aurora Pearl Earrings",
+    "slug": "aurora-pearl-earrings",
+    "price": 2890,
+    "images": ["/images/products/earrings.svg"],
+    "metalType": "Rose Gold",
+    "averageRating": 4.6
+  },
+  {
+    "id": "sample-4",
+    "name": "Luxe Bracelet",
+    "slug": "luxe-bracelet",
+    "price": 1290,
+    "images": ["/images/products/bracelet.svg"],
+    "metalType": "Gold",
+    "averageRating": 4.5
+  },
+  {
+    "id": "sample-5",
+    "name": "Timeless Watch",
+    "slug": "timeless-watch",
+    "price": 499,
+    "images": ["/images/products/watch.svg"],
+    "metalType": "Steel",
+    "averageRating": 4.4
+  }
+]

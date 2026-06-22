@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model AnalyticsEvent {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  type      String
+  userId    String?  @db.ObjectId
+  productId String?  @db.ObjectId
+  orderId   String?  @db.ObjectId
+  amount    Float?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([type])
+  @@index([createdAt])
+  @@map("analytics_events")
+}
+
+model DailySales {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  date      DateTime @unique
+  revenue   Float    @default(0)
+  orders    Int      @default(0)
+  visitors  Int      @default(0)
+
+  @@map("daily_sales")
+}
