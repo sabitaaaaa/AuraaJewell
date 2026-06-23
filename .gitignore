@@ -15,5 +15,5 @@ tmp/
 
 .env
 .env.example
-.frontend
+
 .packages\shared
