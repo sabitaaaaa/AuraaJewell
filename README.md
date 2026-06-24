@@ -7,6 +7,7 @@ A production-ready, cloud-native jewelry commerce platform built as a single sto
 ## Features
 
 ### Customer Experience
+
 - Luxury responsive UI with dark/light mode
 - Product catalog with advanced search & filters
 - AI-powered product recommendations
@@ -14,18 +15,20 @@ A production-ready, cloud-native jewelry commerce platform built as a single sto
 - Secure Stripe checkout
 - Real-time order tracking (WebSockets)
 - Product reviews & ratings
-- Virtual try-on module (AR placeholder)
+- Virtual try-on module
 - Live gold price ticker
 
 ### Admin Dashboard
+
 - Sales analytics & revenue charts
 - Product & inventory management
 - Order management with status updates
 - Coupon management
-- Review moderation
+- Reviews moderation
 - Low stock alerts
 
 ### Platform Capabilities
+
 - Single storefront with modular backend services
 - Background jobs and event processing
 - NGINX gateway with rate limiting & load balancing
@@ -39,46 +42,46 @@ A production-ready, cloud-native jewelry commerce platform built as a single sto
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|------------|
-| Frontend | React 18, Vite, Tailwind CSS, Zustand, Framer Motion |
-| Backend | Node.js, Express, TypeScript, Prisma |
-| Database | MongoDB (per service) |
-| Cache | Redis |
-| Message Broker | RabbitMQ |
-| API Gateway | NGINX |
-| Payments | Stripe |
-| Images | Cloudinary |
-| Containers | Docker, Docker Compose |
-| Orchestration | Kubernetes |
-| Monitoring | Prometheus, Grafana |
-| Logging | Elasticsearch, Logstash, Kibana |
-| CI/CD | GitHub Actions |
+| Layer          | Technology                                           |
+| -------------- | ---------------------------------------------------- |
+| Frontend       | React 18, Vite, Tailwind CSS, Zustand, Framer Motion |
+| Backend        | Node.js, Express, TypeScript, Prisma                 |
+| Database       | MongoDB (per service)                                |
+| Cache          | Redis                                                |
+| Message Broker | RabbitMQ                                             |
+| API Gateway    | NGINX                                                |
+| Payments       | Stripe                                               |
+| Images         | Cloudinary                                           |
+| Containers     | Docker, Docker Compose                               |
+| Orchestration  | Kubernetes                                           |
+| Monitoring     | Prometheus, Grafana                                  |
+| Logging        | Elasticsearch, Logstash, Kibana                      |
+| CI/CD          | GitHub Actions                                       |
 
 ## Project Structure
 
-```
 aura-gems/
-├── frontend/                 # React SPA
-├── packages/shared/          # Shared utilities (redis, logger, messaging)
+├── frontend/ # React SPA
+├── packages/shared/ # Shared utilities (redis, logger, messaging)
 ├── services/
-│   ├── auth-service/         # Users, JWT, RBAC, wishlist
-│   ├── product-service/      # Catalog, inventory, coupons, gold price
-│   ├── order-service/        # Orders, invoices, WebSockets
-│   ├── payment-service/      # Stripe integration
-│   ├── review-service/       # Ratings & moderation
-│   ├── notification-service/ # Email notifications and alerts
-│   └── analytics-service/    # Dashboard metrics
+│ ├── auth-service/ # Users, JWT, RBAC, wishlist
+│ ├── product-service/ # Catalog, inventory, coupons, gold price
+│ ├── order-service/ # Orders, invoices, WebSockets
+│ ├── payment-service/ # Stripe integration
+│ ├── review-service/ # Ratings & moderation
+│ ├── notification-service/ # Email notifications and alerts
+│ └── analytics-service/ # Dashboard metrics
 ├── infrastructure/
-│   ├── nginx/                # API Gateway config
-│   ├── kubernetes/           # K8s manifests
-│   ├── prometheus/           # Metrics scraping
-│   ├── grafana/              # Dashboards
-│   └── elk/                  # Log pipeline
-├── docs/                     # Architecture, API, deployment guides
+│ ├── nginx/ # API Gateway config
+│ ├── kubernetes/ # K8s manifests
+│ ├── prometheus/ # Metrics scraping
+│ ├── grafana/ # Dashboards
+│ └── elk/ # Log pipeline
+├── docs/ # Architecture, API, deployment guides
 ├── docker-compose.yml
-└── .github/workflows/        # CI/CD pipeline
-```
+└── .github/workflows/ # CI/CD pipeline
+
+````
 
 ## Quick Start
 
@@ -90,12 +93,14 @@ aura-gems/
 ```powershell
 cd JewelSync
 Copy-Item .env.example .env
-```
+````
 
 ### 2. Start Docker Desktop
+
 Docker must be **running** (whale icon in system tray).
 
 ### 3. Start All Services
+
 ```powershell
 .\scripts\start.ps1
 # OR: docker compose up -d --build
@@ -106,15 +111,16 @@ Seeds run automatically on first boot.
 
 ### 4. Access the Application
 
-| Service | URL |
-|---------|-----|
-| **Storefront** | http://localhost:5173 |
-| **API Gateway** | http://localhost/api |
-| **MongoDB** | mongodb://localhost:27017 |
-| **RabbitMQ UI** | http://localhost:15672 (aura / aura_secret) |
+| Service                | URL                                                                 |
+| ---------------------- | ------------------------------------------------------------------- |
+| **Storefront**         | http://localhost:5173                                               |
+| **API Gateway**        | http://localhost/api                                                |
+| **MongoDB**            | mongodb://localhost:27017                                           |
+| **RabbitMQ UI**        | http://localhost:15672 (aura / aura_secret)                         |
 | **Grafana** (optional) | `docker compose --profile monitoring up -d` → http://localhost:3000 |
 
 ### Demo Login
+
 - **Admin**: `admin@auragems.com` / `Admin@123`
 - **Customer**: `customer@auragems.com` / `Customer@123`
 - **Coupon**: `AURA10` (10% off orders over $500)
@@ -188,4 +194,5 @@ MIT — Built for portfolio and educational purposes.
 
 ---
 
-**Aura Gems** — *Where Brilliance Meets Artistry*
+**Aura Gems** — _Where Brilliance Meets Artistry_
+This is it.
